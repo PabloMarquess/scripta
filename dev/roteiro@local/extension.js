@@ -29,7 +29,7 @@ export default class Roteiro extends Extension {
     // A captura espera o próximo quadro desenhado; com a máquina apertada isso
     // pode não vir, então ela tem prazo e a falha não trava o roteiro.
     async _foto(nome) {
-        const dir = GLib.getenv('PAINEL_SHOTS');
+        const dir = GLib.getenv('SCRIPTA_SHOTS');
         if (!dir)
             return;
         log(`passo: captura ${nome}`);
@@ -44,7 +44,7 @@ export default class Roteiro extends Extension {
     }
 
     async _rodar() {
-        const ext = Main.extensionManager.lookup('painel@marques.local');
+        const ext = Main.extensionManager.lookup('scripta@marques.local');
         confere('extensão carregou', ext?.state === 1, ext?.error || `estado ${ext?.state}`);
         const p = ext.stateObj._painel;
         const seat = Clutter.get_default_backend().get_default_seat();
@@ -204,7 +204,7 @@ export default class Roteiro extends Extension {
         p.esconder();
         await dorme(300);
         confere('X com o ícone à vista esconde de verdade', !p.actor.visible && !p._modal);
-        const ind = Main.panel.statusArea['painel@marques.local'];
+        const ind = Main.panel.statusArea['scripta@marques.local'];
         await clica(...centro(ind));
         confere('clicar no ícone reabre', p.actor.visible && !p._ui.recolhido);
         await clica(...centro(ind));

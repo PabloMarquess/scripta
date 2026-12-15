@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 export function caminhoBinario() {
-    return GLib.getenv('PAINEL_BIN') || GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'painel']);
+    return GLib.getenv('SCRIPTA_BIN') || GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'scripta']);
 }
 
 export class Nucleo {

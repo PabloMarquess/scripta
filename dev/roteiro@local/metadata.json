@@ -1,6 +1,6 @@
 {
   "uuid": "roteiro@local",
-  "name": "Roteiro de teste do Painel",
-  "description": "Só para teste.sh: aciona o Painel com teclado e mouse virtuais, confere e tira capturas.",
+  "name": "Roteiro de teste do Scripta",
+  "description": "Só para teste.sh: aciona o Scripta com teclado e mouse virtuais, confere e tira capturas.",
   "shell-version": ["50"]
 }

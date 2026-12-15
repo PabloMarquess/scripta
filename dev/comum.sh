@@ -3,7 +3,7 @@
 # do código-fonte (link simbólico), sem instalar nada.
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASE="${XDG_CACHE_HOME:-$HOME/.cache}/painel-dev"
+BASE="${XDG_CACHE_HOME:-$HOME/.cache}/scripta-dev"
 DEVKIT=/usr/libexec/mutter-devkit
 
 compilar() {
@@ -14,7 +14,7 @@ compilar() {
 preparar_extensoes() {
     local xdg="$1"; shift
     mkdir -p "$xdg/gnome-shell/extensions"
-    ln -sfn "$RAIZ/extensao" "$xdg/gnome-shell/extensions/painel@marques.local"
+    ln -sfn "$RAIZ/extensao" "$xdg/gnome-shell/extensions/scripta@marques.local"
     for extra in "$@"; do
         ln -sfn "$RAIZ/dev/$extra" "$xdg/gnome-shell/extensions/$extra"
     done

@@ -145,7 +145,7 @@ export class Painel {
         // cabeçalho (arrasta por aqui)
         this._cabeca = new St.BoxLayout({style_class: 'painel-cabeca', reactive: true, track_hover: true});
         this._cabeca.add_child(new St.Icon({icon_name: 'alarm-symbolic', style_class: 'painel-cabeca-icone'}));
-        this._titulo = rotulo('Painel', 'painel-titulo');
+        this._titulo = rotulo('Scripta', 'painel-titulo');
         this._cabeca.add_child(this._titulo);
         this._resumo = rotulo('', 'painel-resumo', {x_expand: true});
         this._cabeca.add_child(this._resumo);
@@ -342,7 +342,7 @@ export class Painel {
         try {
             this._filtroId = Clutter.Event.add_filter(global.stage, aoEvento);
         } catch (e) {
-            console.error(`painel: filtro de eventos indisponível: ${e.message}`);
+            console.error(`scripta: filtro de eventos indisponível: ${e.message}`);
         }
         this._capturaId = this.actor.connect('captured-event', (_a, ev) => aoEvento(ev));
     }
@@ -368,7 +368,7 @@ export class Painel {
             try {
                 Main.popModal(grab);
             } catch (e) {
-                console.error(`painel: popModal falhou: ${e.message}`);
+                console.error(`scripta: popModal falhou: ${e.message}`);
                 try {
                     grab.dismiss();
                 } catch (_) {}
@@ -524,7 +524,7 @@ export class Painel {
 
     async _iniciar() {
         if (!this._nucleo.existe()) {
-            this._mostrarErro('Não achei o binário ~/.local/bin/painel. Rode "cargo build --release" e copie para lá.');
+            this._mostrarErro('Não achei o binário ~/.local/bin/scripta. Rode "cargo build --release" e copie para lá.');
             this.mostrar();
             return;
         }
@@ -993,7 +993,7 @@ export class Painel {
 
     _fonte() {
         if (!this._fonteMsg) {
-            this._fonteMsg = new MessageTray.Source({title: 'Painel', iconName: 'alarm-symbolic'});
+            this._fonteMsg = new MessageTray.Source({title: 'Scripta', iconName: 'alarm-symbolic'});
             this._fonteMsg.connect('destroy', () => {
                 this._fonteMsg = null;
             });
@@ -1021,15 +1021,15 @@ export class Painel {
             this._notifs.set(t.id, n);
             this._fonte().addNotification(n);
         } catch (e) {
-            console.error(`painel: notificação falhou: ${e.message}`);
+            console.error(`scripta: notificação falhou: ${e.message}`);
         }
     }
 
     _tocar() {
         try {
-            global.display.get_sound_player().play_from_theme(SOM, 'Lembrete do painel', null);
+            global.display.get_sound_player().play_from_theme(SOM, 'Lembrete do Scripta', null);
         } catch (e) {
-            console.error(`painel: som falhou: ${e.message}`);
+            console.error(`scripta: som falhou: ${e.message}`);
         }
     }
 

@@ -1,4 +1,4 @@
-//! Armazenamento em texto puro (~/.local/share/painel/dados.tsv).
+//! Armazenamento em texto puro (~/.local/share/scripta/dados.tsv).
 //!
 //! Uma linha por registro, campos separados por TAB, com \t \n \\ escapados.
 //! Cada gravação é atômica (arquivo temporário + rename) e guarda a versão
@@ -64,7 +64,7 @@ impl Drop for Trava {
 }
 
 pub fn diretorio() -> PathBuf {
-    if let Ok(d) = std::env::var("PAINEL_DIR") {
+    if let Ok(d) = std::env::var("SCRIPTA_DIR") {
         return PathBuf::from(d);
     }
     let base = std::env::var("XDG_DATA_HOME")
@@ -74,7 +74,14 @@ pub fn diretorio() -> PathBuf {
         .unwrap_or_else(|| {
             PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join(".local/share")
         });
-    base.join("painel")
+    let novo = base.join("scripta");
+    // O projeto se chamava "painel": na primeira vez, os dados antigos são
+    // copiados (a pasta antiga fica como estava).
+    let antigo = base.join("painel").join("dados.tsv");
+    if !novo.join("dados.tsv").exists() && antigo.exists() && fs::create_dir_all(&novo).is_ok() {
+        let _ = fs::copy(&antigo, novo.join("dados.tsv"));
+    }
+    novo
 }
 
 fn travar(dir: &PathBuf) -> io::Result<Trava> {

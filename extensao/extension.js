@@ -1,5 +1,5 @@
-// Painel: extensão mínima do GNOME Shell. Só desenha e avisa; os dados, os
-// prazos e a regra de quando avisar ficam no binário Rust ~/.local/bin/painel.
+// Scripta: extensão mínima do GNOME Shell. Só desenha e avisa; os dados, os
+// prazos e a regra de quando avisar ficam no binário Rust ~/.local/bin/scripta.
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -14,7 +14,7 @@ import {Painel} from './src/painel.js';
 const Indicador = GObject.registerClass(
 class Indicador extends PanelMenu.Button {
     _init(aoClicar) {
-        super._init(0.0, 'Painel', true);
+        super._init(0.0, 'Scripta', true);
         const caixa = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         caixa.add_child(new St.Icon({icon_name: 'alarm-symbolic', style_class: 'system-status-icon'}));
         this._contagem = new St.Label({text: '', y_align: Clutter.ActorAlign.CENTER, style_class: 'painel-indicador'});
@@ -40,7 +40,7 @@ class Indicador extends PanelMenu.Button {
     }
 });
 
-export default class PainelExtension extends Extension {
+export default class ScriptaExtension extends Extension {
     enable() {
         this._nucleo = new Nucleo();
         this._indicador = new Indicador(() => this._painel?.alternar());

@@ -1,7 +1,7 @@
-//! painel: núcleo do painel flutuante de tarefas, lembretes e notas.
+//! scripta: núcleo do painel flutuante de tarefas, lembretes e notas.
 //!
 //! Toda resposta sai em JSON numa linha, para a extensão do GNOME Shell ler.
-//! Uso pela linha de comando: `painel ajuda`.
+//! Uso pela linha de comando: `scripta ajuda`.
 
 mod dados;
 mod tempo;
@@ -126,30 +126,30 @@ fn nova_tarefa(b: &mut Banco, r: &Relogio, txt: &str) -> Tarefa {
     t
 }
 
-const AJUDA: &str = "painel - tarefas, lembretes e notas
+const AJUDA: &str = "scripta - tarefas, lembretes e notas
 
-  painel estado                        tudo em JSON (o que a extensão lê)
-  painel tarefa <texto>                cria; entende prazo e prioridade no texto
-        ex.: painel tarefa Ligar pro cliente em 30 min !alta
-             painel tarefa Reunião amanhã 9h        (hoje, amanhã, sexta, 15/12, dia 5, às 14h)
-  painel estado-tarefa <id> afazer|fazendo|feito
-  painel prioridade <id> alta|media|baixa|nenhuma
-  painel prazo <id> <texto|nenhum>     ex.: painel prazo 3 em 2 horas
-  painel renomear <id> <texto>
-  painel adiar <id> <minutos>
-  painel apagar-tarefa <id>
-  painel avisos                        tarefas que devem avisar agora (marca o aviso)
-  painel nota <texto>                  cria nota
-  painel editar-nota <id> <texto>
-  painel fixar-nota <id> sim|nao
-  painel arquivar-nota <id>
-  painel apagar-nota <id>              exclui de vez
-  painel nota-para-tarefa <id>         cria tarefa com a 1a linha da nota
-  painel importar <arquivo>...         cada arquivo de texto vira uma nota
-  painel ui <x> <y> <fixado 0|1> <recolhido 0|1> <aba> [largura altura [tema]]
-  painel lista                         resumo legível no terminal
+  scripta estado                        tudo em JSON (o que a extensão lê)
+  scripta tarefa <texto>                cria; entende prazo e prioridade no texto
+        ex.: scripta tarefa Ligar pro cliente em 30 min !alta
+             scripta tarefa Reunião amanhã 9h        (hoje, amanhã, sexta, 15/12, dia 5, às 14h)
+  scripta estado-tarefa <id> afazer|fazendo|feito
+  scripta prioridade <id> alta|media|baixa|nenhuma
+  scripta prazo <id> <texto|nenhum>     ex.: scripta prazo 3 em 2 horas
+  scripta renomear <id> <texto>
+  scripta adiar <id> <minutos>
+  scripta apagar-tarefa <id>
+  scripta avisos                        tarefas que devem avisar agora (marca o aviso)
+  scripta nota <texto>                  cria nota
+  scripta editar-nota <id> <texto>
+  scripta fixar-nota <id> sim|nao
+  scripta arquivar-nota <id>
+  scripta apagar-nota <id>              exclui de vez
+  scripta nota-para-tarefa <id>         cria tarefa com a 1a linha da nota
+  scripta importar <arquivo>...         cada arquivo de texto vira uma nota
+  scripta ui <x> <y> <fixado 0|1> <recolhido 0|1> <aba> [largura altura [tema]]
+  scripta lista                         resumo legível no terminal
 
-Dados em ~/.local/share/painel/dados.tsv (backup em dados.tsv.bak).";
+Dados em ~/.local/share/scripta/dados.tsv (backup em dados.tsv.bak).";
 
 fn executar(args: &[String]) -> Result<String, String> {
     let cmd = args.first().map(String::as_str).unwrap_or("ajuda");
@@ -375,7 +375,7 @@ fn executar(args: &[String]) -> Result<String, String> {
             o += &format!("{notas} nota(s) ativa(s)");
             o
         }
-        outro => return Err(format!("comando desconhecido: {outro} (veja: painel ajuda)")),
+        outro => return Err(format!("comando desconhecido: {outro} (veja: scripta ajuda)")),
     };
 
     if mudou {
@@ -390,7 +390,7 @@ fn main() {
         Ok(s) => println!("{s}"),
         Err(e) => {
             println!("{{\"erro\":{}}}", js(&e));
-            eprintln!("painel: {e}");
+            eprintln!("scripta: {e}");
             std::process::exit(1);
         }
     }

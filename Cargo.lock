@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "painel"
+name = "scripta"
 version = "0.1.0"

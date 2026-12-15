@@ -1,11 +1,11 @@
 #!/bin/bash
-# Abre um GNOME Shell de teste numa janela com o Painel lido do código-fonte.
+# Abre um GNOME Shell de teste numa janela com o Scripta lido do código-fonte.
 # Ao salvar um arquivo de extensao/, o Shell de teste reinicia sozinho; ao
 # salvar src/*.rs, só recompila (o binário é chamado a cada ação, não precisa
 # reiniciar nada). Fechar a janela encerra.
 #
-#   ./dev.sh               dados de exemplo em ~/.cache/painel-dev/dados
-#   ./dev.sh --dados-reais usa os seus dados de ~/.local/share/painel
+#   ./dev.sh               dados de exemplo em ~/.cache/scripta-dev/dados
+#   ./dev.sh --dados-reais usa os seus dados de ~/.local/share/scripta
 #   ./dev.sh --sem-janela  Shell sem tela (para checar o próprio script)
 set -euo pipefail
 source "$(dirname "$0")/dev/comum.sh"
@@ -35,14 +35,14 @@ fi
 compilar
 mkdir -p "$BASE/dev"
 preparar_extensoes "$BASE/dev/xdg"
-export GSETTINGS_BACKEND=memory XDG_DATA_HOME="$BASE/dev/xdg" PAINEL_BIN="$RAIZ/target/release/painel"
+export GSETTINGS_BACKEND=memory XDG_DATA_HOME="$BASE/dev/xdg" SCRIPTA_BIN="$RAIZ/target/release/scripta"
 if [ "$reais" = 1 ]; then
-    unset PAINEL_DIR
+    unset SCRIPTA_DIR
     echo "Usando os seus dados reais."
 else
-    export PAINEL_DIR="$BASE/dados"
-    [ -f "$PAINEL_DIR/dados.tsv" ] || semear_dados "$PAINEL_DIR"
-    echo "Dados de exemplo em $PAINEL_DIR (apague a pasta para recomeçar)."
+    export SCRIPTA_DIR="$BASE/dados"
+    [ -f "$SCRIPTA_DIR/dados.tsv" ] || semear_dados "$SCRIPTA_DIR"
+    echo "Dados de exemplo em $SCRIPTA_DIR (apague a pasta para recomeçar)."
 fi
 export SHELL_LOG="$BASE/dev/shell.log"
 
@@ -54,8 +54,8 @@ while true; do
     touch "$marca"
     : > "$BASE/shell.pid"
     : > "$SHELL_LOG"
-    echo "Subindo o GNOME de teste ($modo). Erros do Painel: grep -i painel $SHELL_LOG"
-    iniciar_sessao "$0" "$modo" painel@marques.local
+    echo "Subindo o GNOME de teste ($modo). Erros do Scripta: grep -i scripta $SHELL_LOG"
+    iniciar_sessao "$0" "$modo" scripta@marques.local
     reiniciar=0
     while kill -0 "$SESSAO_PID" 2>/dev/null; do
         sleep 1
@@ -78,4 +78,4 @@ while true; do
     parar_sessao
     [ "$reiniciar" = 1 ] || break
 done
-grep -E "JS ERROR|painel" "$SHELL_LOG" | grep -v dbus-daemon | tail -5 || true
+grep -E "JS ERROR|scripta" "$SHELL_LOG" | grep -v dbus-daemon | tail -5 || true

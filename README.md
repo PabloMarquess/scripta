@@ -1,9 +1,9 @@
-# Painel
+# Scripta
 
 Painel flutuante de tarefas, lembretes e notas no GNOME (Wayland).
 
 - `src/` é o núcleo em Rust, só com a biblioteca padrão. Ele guarda os dados, entende prazos
-  escritos em português e decide quando avisar. Tudo pela CLI `painel` (veja `painel ajuda`).
+  escritos em português e decide quando avisar. Tudo pela CLI `scripta` (veja `scripta ajuda`).
 - `extensao/` é a extensão do GNOME Shell (JavaScript é obrigatório nessa plataforma).
   Ela só desenha e avisa: o painel por cima das janelas, os cartões de aviso, a notificação
   do sistema e o som.
@@ -61,8 +61,8 @@ desativar e ativar não recarrega o código. Por isso:
 ./dev.sh
 ```
 
-  Abre um GNOME de teste numa janela, com o Painel lido direto do código e dados de exemplo
-  em `~/.cache/painel-dev/dados`. Ao salvar um arquivo de `extensao/`, ele reinicia sozinho em
+  Abre um GNOME de teste numa janela, com o Scripta lido direto do código e dados de exemplo
+  em `~/.cache/scripta-dev/dados`. Ao salvar um arquivo de `extensao/`, ele reinicia sozinho em
   poucos segundos. `./dev.sh --dados-reais` usa os seus dados. Precisa do pacote oficial
   `mutter-dev-bin` (`sudo apt install mutter-dev-bin`).
 
@@ -72,16 +72,16 @@ desativar e ativar não recarrega o código. Por isso:
 
   Teste automático em cerca de 20 s, sem tela: testes do Rust e um roteiro que clica, digita
   e arrasta no painel com mouse e teclado virtuais (`dev/roteiro@local`), com capturas em
-  `~/.cache/painel-dev/teste/shots`.
+  `~/.cache/scripta-dev/teste/shots`.
 
 - Só quando a mudança na extensão estiver pronta: `./instalar.sh`, depois sair e entrar.
 
 ## Importar notas que estão em arquivos
 
 ```bash
-painel importar ~/notas/*.txt
+scripta importar ~/notas/*.txt
 ```
 
 ## Dados
 
-`~/.local/share/painel/dados.tsv` é texto puro. A versão anterior fica em `dados.tsv.bak`.
+`~/.local/share/scripta/dados.tsv` é texto puro. A versão anterior fica em `dados.tsv.bak`.
