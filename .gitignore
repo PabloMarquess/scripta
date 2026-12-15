@@ -1,1 +1,26 @@
+# build do Rust
 /target
+
+# dados e cópias de segurança do usuário (nunca vão para o repositório)
+dados.tsv
+dados.tsv.bak
+dados.lock
+*.bak
+
+# segredos e configuração local
+.env
+.env.*
+*.pem
+*.key
+
+# ferramentas locais e editores
+.claude/
+.kiro/
+.vscode/
+.idea/
+*.swp
+*~
+
+# saídas de teste e logs
+*.log
+/shots/
