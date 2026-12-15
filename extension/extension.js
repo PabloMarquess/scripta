@@ -19,8 +19,10 @@ class Indicador extends PanelMenu.Button {
         caixa.add_child(new St.Icon({icon_name: 'alarm-symbolic', style_class: 'system-status-icon'}));
         this._contagem = new St.Label({text: '', y_align: Clutter.ActorAlign.CENTER, style_class: 'painel-indicador'});
         caixa.add_child(this._contagem);
-        // ponto verde: o painel está na tela
-        this._ponto = new St.Widget({style_class: 'painel-indicador-ponto', y_align: Clutter.ActorAlign.START, visible: false});
+        // ponto verde: o painel está na tela. Centralizado na barra e subido
+        // um pouco, fica na altura do topo do ícone em barras de qualquer altura.
+        this._ponto = new St.Widget({style_class: 'painel-indicador-ponto', y_align: Clutter.ActorAlign.CENTER,
+            translation_y: -5, visible: false});
         caixa.add_child(this._ponto);
         this.add_child(caixa);
         this._aoClicar = aoClicar;

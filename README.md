@@ -1,89 +1,181 @@
-# Scripta
+<p align="center">
+  🇺🇸 <b>English</b> · 🇧🇷 <a href="README.pt-BR.md">Português</a>
+</p>
 
-*Organized-ish.*
+<p align="center">
+  <img src="docs/banner.svg" alt="Scripta. Organized-ish. Write it down. You'll forget anyway." width="860">
+</p>
 
-Painel flutuante de tarefas, lembretes e notas no GNOME (Wayland).
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-7cb3f0">
+  <img alt="GNOME Shell 50" src="https://img.shields.io/badge/GNOME_Shell-50-4a86cf?logo=gnome&logoColor=white">
+  <img alt="Wayland" src="https://img.shields.io/badge/Wayland-ready-3a3b40">
+  <img alt="Rust" src="https://img.shields.io/badge/core-Rust-b7410e?logo=rust&logoColor=white">
+  <img alt="third-party dependencies: 0" src="https://img.shields.io/badge/third--party_dependencies-0-3ddc84">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-efb45a">
+</p>
 
-- `src/` é o núcleo em Rust, só com a biblioteca padrão. Ele guarda os dados, entende prazos
-  escritos em português e decide quando avisar. Tudo pela CLI `scripta` (veja `scripta ajuda`).
-- `extensao/` é a extensão do GNOME Shell (JavaScript é obrigatório nessa plataforma).
-  Ela só desenha e avisa: o painel por cima das janelas, os cartões de aviso, a notificação
-  do sistema e o som.
+**Scripta** is a small floating panel for the GNOME desktop that keeps your tasks, reminders and
+notes one glance away. It stays on top of every window, keeps nagging until you answer a reminder,
+and points at the notes you wrote and forgot about.
 
-## Instalar
+It was born out of a bad habit: writing everything down in a text editor and never looking at it
+again. Scripta won't make you organized. It makes you *organized-ish*.
 
-```bash
-./instalar.sh
-```
+<p align="center">
+  <img src="docs/screenshots/overview.png" alt="Scripta showing the task list and a formatted HTML note" width="760">
+</p>
 
-Na primeira vez, saia e entre de novo na sessão.
+> [!NOTE]
+> The interface and the date phrases are in Brazilian Portuguese for now. English is planned for
+> **0.2** (see the [roadmap](#roadmap)).
 
-## Uso
+## Highlights
 
-- Ícone de despertador na barra de cima: mostra ou esconde o painel. O número ao lado é
-  quantas tarefas estão pendentes e fica vermelho se alguma estiver atrasada.
-- Arraste pelo cabeçalho para mover e pelo ◢ do canto de baixo para redimensionar. Posição
-  e tamanho ficam salvos.
-- Duplo clique no cabeçalho: centraliza o painel no monitor onde ele está. Atalhos de
-  janela (como o Super+C do Tiling Assistant) não valem para ele: o painel é uma camada do
-  GNOME Shell, não uma janela.
-- Temas: as bolinhas no rodapé trocam entre Grafite, Oceano, Floresta, Vinho e Claro. A
-  escolha fica salva.
-- Alfinete: com ele ligado, o painel fica aberto sempre. Desligado, ele se recolhe numa
-  linha quando você troca de janela (nunca some).
-- Seta: recolhe o painel numa linha só ("4 a fazer · amanhã 09:00").
-- X ou clique no despertador: oculta o painel; clicar no despertador de novo reabre. Se o
-  despertador não estiver em nenhuma barra, o X só recolhe, para o painel não se perder.
-- Digitar no painel captura o teclado enquanto o campo está em uso. Solta com Esc, clicando
-  fora ou trocando de janela (Alt+Tab e Super continuam funcionando). Como rede de segurança,
-  solta sozinha depois de 6 s com o ponteiro fora do painel e sem nenhuma tecla.
-- Nova tarefa: escreva e tecle Enter. O prazo e a prioridade vêm do próprio texto:
-  `em 30 min`, `daqui a 2 horas`, `em 1h30`, `hoje 17h`, `amanhã 9h`, `sexta às 14h`,
-  `15/12 14:30`, `dia 5`, `!alta` / `!media` / `!baixa` (ou `!!!`, `!!`).
-- Em cada tarefa: o quadrado marca como feita, a estrela troca a prioridade, o play marca
-  "fazendo" (uma por vez). Clique no título para renomear, mudar o prazo ou apagar.
-- Aviso: na hora marcada aparece um cartão no painel (Feito / Adiar 10 min / Adiar 1h), uma
-  notificação do GNOME e o som de alarme. Enquanto você não responde, o aviso se repete a
-  cada 5 minutos.
-- Notas: escreva no campo "Nova nota" e tecle Enter; o campo já fica pronto para a próxima.
-  O lápis abre o editor para nota longa (Enter pula linha; Ctrl+Enter ou Esc salva e volta).
-  Clique numa nota para editar, virar tarefa, fixar, arquivar ou excluir (Excluir pede um
-  segundo clique). Uma nota parada há 7 dias fica em destaque.
+| | |
+|---|---|
+| 📌 **Always on top** | A layer of GNOME Shell, not a window: it floats over everything and can be pinned, moved, centered (double-click the header) and resized from any edge or corner. |
+| ⏰ **Reminders that insist** | When a task is due you get a card in the panel, a GNOME notification and an alarm sound, repeated every 5 minutes until you mark it done or snooze it. |
+| ✍️ **Plain-language dates** | Type the task the way you would say it, like `Ligar pro cliente em 30 min !alta`. The due date and the priority come out of the text. |
+| ✅ **Doing, to do, done** | One task marked as *doing* at a time, priorities shown as colored stars, a filter for starred tasks only, and finished tasks folded away. |
+| 🗒️ **Notes you won't lose** | Quick notes with Enter, long notes in an editor, search, pinning and archiving, plus a highlight on notes untouched for 7 days. A note becomes a task in one click. |
+| 🧾 **HTML in notes** | Write or paste basic HTML and the note opens formatted: headings, bold, italics, lists, code, colors, highlights and clickable links. Scripts and styles are dropped. |
+| 🎨 **Five themes** | Graphite, Ocean, Forest, Wine and Light, switched from the dots in the footer. |
+| 🔒 **Local and plain** | Everything lives in one plain text file on your machine. No account, no network, no telemetry. |
 
-## Desenvolver sem sair da sessão
+## Themes
 
-O GNOME carrega o JavaScript de uma extensão uma vez por login e guarda em cache:
-desativar e ativar não recarrega o código. Por isso:
+<p align="center">
+  <img src="docs/screenshots/themes.png" alt="Ocean, Forest, Wine and Light themes" width="900">
+</p>
 
-- Mudança em `src/` (Rust) vale na hora: o binário é chamado a cada ação do painel.
-  Basta `cargo build --release` (e `./instalar.sh` para a sua sessão).
-- Mudança em `extensao/` se testa num GNOME separado, sem sair da sessão:
+## Requirements
+
+- GNOME Shell **50** on Wayland (developed and tested on Ubuntu 26.04).
+- Rust **1.85** or newer with `cargo` (the code uses the 2024 edition).
+
+## Install
 
 ```bash
-./dev.sh
+git clone https://github.com/PabloMarquess/scripta.git
+cd scripta
+./install.sh
 ```
 
-  Abre um GNOME de teste numa janela, com o Scripta lido direto do código e dados de exemplo
-  em `~/.cache/scripta-dev/dados`. Ao salvar um arquivo de `extensao/`, ele reinicia sozinho em
-  poucos segundos. `./dev.sh --dados-reais` usa os seus dados. Precisa do pacote oficial
-  `mutter-dev-bin` (`sudo apt install mutter-dev-bin`).
+Then **log out and back in**. On Wayland, GNOME only loads a new extension, or a new version of
+its JavaScript, at login.
+
+`install.sh` builds the core, copies the `scripta` binary to `~/.local/bin` and the extension to
+`~/.local/share/gnome-shell/extensions/scripta@marques.local`, and enables it. It never touches
+your data.
+
+<details>
+<summary><b>Uninstall</b></summary>
 
 ```bash
-./teste.sh
+gnome-extensions disable scripta@marques.local
+rm ~/.local/bin/scripta
+rm -r ~/.local/share/gnome-shell/extensions/scripta@marques.local
 ```
 
-  Teste automático em cerca de 20 s, sem tela: testes do Rust e um roteiro que clica, digita
-  e arrasta no painel com mouse e teclado virtuais (`dev/roteiro@local`), com capturas em
-  `~/.cache/scripta-dev/teste/shots`.
+Your tasks and notes stay in `~/.local/share/scripta/`. Delete that folder as well if you want
+them gone.
 
-- Só quando a mudança na extensão estiver pronta: `./instalar.sh`, depois sair e entrar.
+</details>
 
-## Importar notas que estão em arquivos
+## Using it
+
+**Open and hide.** Click the alarm clock icon in the top bar. A green dot next to it means the
+panel is on screen. The number is how many tasks are pending, in red when one is late.
+
+**Add a task.** Type it and press Enter. Scripta reads the due date and the priority from the text:
+
+| You type | Scripta understands |
+|---|---|
+| `em 30 min`, `daqui a 2 horas`, `em 1h30`, `meia hora` | in 30 minutes, in 2 hours, in 1h30, in half an hour |
+| `hoje 17h`, `amanhã 9h`, `depois de amanhã` | today at 5 pm, tomorrow at 9 am, the day after tomorrow |
+| `sexta às 14h`, `15/12 14:30`, `dia 5` | Friday at 2 pm, December 15 at 14:30, the 5th |
+| `!alta`, `!media`, `!baixa` (or `!!!`, `!!`) | high, medium, low priority |
+
+**Work through tasks.** The checkbox marks a task as done, the star cycles its priority and the
+play button marks it as *doing*. Click a title to rename it, change the due date or delete it.
+The star next to the input shows only starred tasks.
+
+**Take notes.** In the *Notas* tab, type in *Nova nota* and press Enter: the field is ready for the
+next one right away. The pencil opens the editor for longer notes (Enter adds a line, Ctrl+Enter or
+Esc saves). Notes with HTML open formatted, and *Editar* shows the source.
+
+**Arrange the panel.**
+
+| Action | How |
+|---|---|
+| Move | Drag the header |
+| Center on the current monitor | Double-click the header |
+| Resize | Drag any edge or corner |
+| Keep it open | Pin it. Unpinned, it collapses to one line when you switch windows |
+| Collapse to one line | The arrow in the header |
+| Hide | The ✕, or the icon in the top bar |
+| Change theme | The dots in the footer |
+
+> [!TIP]
+> The panel is a layer of GNOME Shell, not a window, so window shortcuts (such as *center window*
+> or tiling shortcuts) don't apply to it. Double-click the header to center it.
+
+**Typing.** While you type in the panel, it holds the keyboard. It lets go when you press Esc,
+click outside or switch windows, and, as a safety net, after 6 seconds with the pointer away and no
+key pressed. Super and Alt+Tab keep working the whole time.
+
+## Command line
+
+Everything the panel does goes through the `scripta` binary, so you can use it from a terminal or
+a script as well. `scripta ajuda` lists every command.
 
 ```bash
-scripta importar ~/notas/*.txt
+scripta tarefa Pagar a conta de luz amanhã 10h !alta   # add a task
+scripta nota "Ideias para o fim de semana"             # add a note
+scripta importar ~/notas/*.txt                          # each text file becomes a note
+scripta lista                                           # readable summary
+scripta estado                                          # everything, as JSON
 ```
 
-## Dados
+## How it works
 
-`~/.local/share/scripta/dados.tsv` é texto puro. A versão anterior fica em `dados.tsv.bak`.
+```mermaid
+flowchart LR
+    you([You]) --> ext["GNOME Shell extension<br/>extension/ · JavaScript"]
+    ext -- "runs scripta &lt;command&gt;" --> core["Core<br/>src/ · Rust, std only"]
+    core -- "one line of JSON" --> ext
+    core <--> data[("~/.local/share/scripta/dados.tsv")]
+    ext --> out["Card · notification · sound"]
+```
+
+- **The core** (`src/`) is Rust with the standard library only. It stores the data, parses the
+  dates, turns HTML into something GNOME can draw and decides when a reminder is due.
+- **The extension** (`extension/`) only draws and alerts. GNOME Shell extensions have to be
+  JavaScript, so that part is kept small and has no third-party code.
+- **The data** is a tab-separated text file. Every save is atomic, and the previous version is
+  kept as `dados.tsv.bak`.
+
+A change to the Rust core takes effect right away, since the binary runs on every action. A change
+to the extension needs a new login.
+
+## Development
+
+```bash
+tests/run.sh
+```
+
+Runs the Rust unit tests and then a full scenario in a separate, headless GNOME Shell that never
+touches your session: a test extension (`tests/driver@local`) clicks, types, drags and resizes the
+panel with a virtual mouse and keyboard, checks every step and saves screenshots. It takes a minute
+or so and exits with code 1 if anything fails.
+
+## Roadmap
+
+- **0.2** · English interface and commands, with Portuguese as a translation; dates understood in
+  both languages; code and comments in English; a round of polish on the panel.
+- **Ideas** · Packaging for extensions.gnome.org and support for newer GNOME versions.
+
+## License
+
+[MIT](LICENSE) © 2026 Pablo Marques

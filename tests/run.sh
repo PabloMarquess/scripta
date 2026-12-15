@@ -1,9 +1,9 @@
 #!/bin/bash
 # Teste automático do Scripta num GNOME Shell sem tela, isolado da sua sessão:
-# testes do Rust, depois o roteiro em dev/roteiro@local (cliques e teclas
+# testes do Rust, depois o roteiro em tests/driver@local (cliques e teclas
 # virtuais), com capturas de tela. Sai com código 1 se algo falhar.
 set -euo pipefail
-source "$(dirname "$0")/dev/comum.sh"
+source "$(dirname "$0")/common.sh"
 
 if [ "${1:-}" = --interno ]; then
     shift
@@ -17,7 +17,7 @@ compilar
 
 DIR="$BASE/teste"
 mkdir -p "$DIR/shots"
-preparar_extensoes "$DIR/xdg" roteiro@local
+preparar_extensoes "$DIR/xdg" driver@local
 semear_dados "$DIR/dados"
 export GSETTINGS_BACKEND=memory XDG_DATA_HOME="$DIR/xdg" SCRIPTA_BIN="$RAIZ/target/release/scripta" \
        SCRIPTA_DIR="$DIR/dados" SCRIPTA_SHOTS="$DIR/shots" SHELL_LOG="$DIR/shell.log"
@@ -28,7 +28,7 @@ trap parar_sessao EXIT
 SESSAO_LOG="$DIR/sessao.log"
 : > "$SESSAO_LOG"
 : > "$SHELL_LOG"   # sem isso o "FIM" da rodada anterior encerra esta cedo demais
-iniciar_sessao "$0" headless scripta@marques.local roteiro@local
+iniciar_sessao "$0" scripta@marques.local driver@local
 for _ in $(seq 1 110); do
     grep -q "TESTE: FIM" "$SHELL_LOG" 2>/dev/null && break
     kill -0 "$SESSAO_PID" 2>/dev/null || break

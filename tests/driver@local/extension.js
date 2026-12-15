@@ -1,4 +1,4 @@
-// Roteiro de teste: nunca é instalado na sessão real, só sobe pelo teste.sh.
+// Roteiro de teste: nunca é instalado na sessão real, só sobe pelo tests/run.sh.
 // Cada verificação vira uma linha "TESTE: OK ..." ou "TESTE: ERRO ..." no log.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -44,6 +44,16 @@ export default class Roteiro extends Extension {
     }
 
     async _rodar() {
+        // fundo liso: as capturas viram imagens do README sem o papel de parede
+        try {
+            const fundo = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+            fundo.set_string('picture-options', 'none');
+            fundo.set_string('color-shading-type', 'vertical');
+            fundo.set_string('primary-color', '#2a2f3a');
+            fundo.set_string('secondary-color', '#151820');
+        } catch (e) {
+            log(`AVISO fundo liso: ${e.message}`);
+        }
         const ext = Main.extensionManager.lookup('scripta@marques.local');
         confere('extensão carregou', ext?.state === 1, ext?.error || `estado ${ext?.state}`);
         const p = ext.stateObj._painel;
@@ -129,15 +139,15 @@ export default class Roteiro extends Extension {
         await dorme(300);
         p._abrirEditor(null);
         await dorme(300);
-        await digita('Ideias reuniao quinta');
+        await digita('Ideias para o fim de semana');
         tecla(Clutter.KEY_Return);
-        await digita('- revisar custos da AWS');
+        await digita('- trilha no sabado de manha');
         await dorme(200);
         await this._foto('3-editor');
         tecla(Clutter.KEY_Escape);
         await dorme(1200);
         confere('nota nova salva com duas linhas',
-            p._estado.notas.some(n => n.texto === 'Ideias reuniao quinta\n- revisar custos da AWS'));
+            p._estado.notas.some(n => n.texto === 'Ideias para o fim de semana\n- trilha no sabado de manha'));
         confere('editor fechado e teclado solto', p._nota === undefined && !p._modal);
         await this._foto('4-notas');
 
