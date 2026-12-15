@@ -207,8 +207,10 @@ export default class Roteiro extends Extension {
         const ind = Main.panel.statusArea['scripta@marques.local'];
         await clica(...centro(ind));
         confere('clicar no ícone reabre', p.actor.visible && !p._ui.recolhido);
+        confere('ponto verde no ícone com o painel visível', ind._ponto.visible);
         await clica(...centro(ind));
         confere('clicar no ícone de novo oculta', !p.actor.visible);
+        confere('sem ponto no ícone com o painel oculto', !ind._ponto.visible);
         await clica(...centro(ind));
         ind.hide();
         await dorme(200);
@@ -256,6 +258,85 @@ export default class Roteiro extends Extension {
             const ey = Math.round(mon.y + (mon.height - p.actor.height) / 2);
             confere('duplo clique no cabeçalho centraliza', Math.abs(p.actor.x - ex) <= 1 && Math.abs(p.actor.y - ey) <= 1 && !p._arrasto,
                 `${p.actor.x},${p.actor.y} esperado ${ex},${ey}`);
+        }
+
+        log('passo: bordas');
+        {
+            // A pausa depois de apertar importa: apertar e mover no mesmo instante
+            // faz o Shell tratar o movimento antes do clique, e o clique cai no
+            // que estiver sob o ponteiro depois do movimento.
+            const arrasta = async (x, y, dx, dy) => {
+                ptr.notify_absolute_motion(T(), x, y);
+                await dorme(150);
+                ptr.notify_button(T(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+                await dorme(80);
+                for (let i = 1; i <= 8; i++) {
+                    ptr.notify_absolute_motion(T(), x + dx * i / 8, y + dy * i / 8);
+                    await dorme(30);
+                }
+                ptr.notify_button(T(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+                await dorme(500);
+            };
+            let a = p.actor;
+            let [x0, y0, w0, h0] = [a.x, a.y, a.width, a.height];
+            await arrasta(x0 + 3, y0 + h0 / 2, -80, 0);
+            confere('borda esquerda redimensiona e a direita fica parada',
+                a.width === w0 + 80 && a.x === x0 - 80 && a.height === h0 && !p._arrasto, `${w0}@${x0} -> ${a.width}@${a.x}`);
+            [x0, y0, w0, h0] = [a.x, a.y, a.width, a.height];
+            await arrasta(x0 + w0 / 2, y0 + 2, 0, -40);
+            confere('borda de cima redimensiona e a de baixo fica parada',
+                a.height === h0 + 40 && a.y === y0 - 40 && a.width === w0, `${h0}@${y0} -> ${a.height}@${a.y}`);
+            [x0, y0, w0, h0] = [a.x, a.y, a.width, a.height];
+            await arrasta(x0 + w0 - 3, y0 + h0 / 2, -60, 0);
+            confere('borda direita redimensiona', a.width === w0 - 60 && a.x === x0, `${w0} -> ${a.width}`);
+            [x0, y0, w0, h0] = [a.x, a.y, a.width, a.height];
+            await arrasta(x0 + 4, y0 + h0 - 4, 30, -30);
+            await p._atualizar();
+            confere('canto de baixo à esquerda muda largura e altura, e salva',
+                a.width === w0 - 30 && a.height === h0 - 30 && a.x === x0 + 30 && a.y === y0 &&
+                p._estado.ui.w === a.width && p._estado.ui.h === a.height, `${w0}x${h0} -> ${a.width}x${a.height}`);
+        }
+
+        log('passo: estrela');
+        p._trocarAba('tarefas');
+        await dorme(400);
+        {
+            const todas = p._listaTarefas.get_n_children();
+            await clica(...centro(p._btEstrela));
+            const so = p._listaTarefas.get_n_children();
+            confere('filtro mostra só tarefas com estrela', p._soEstrela && so < todas && so > 1, `${todas} -> ${so} linhas`);
+            await this._foto('9-so-estrela');
+            await clica(...centro(p._btEstrela));
+            confere('filtro desligado volta a lista toda', !p._soEstrela && p._listaTarefas.get_n_children() === todas);
+        }
+
+        log('passo: html');
+        {
+            await p._nucleo.chamar('nota', '<h1>Plano da semana</h1>\n<p>Texto <b>forte</b>, <i>inclinado</i>, <mark>marcado</mark> e ' +
+                '<a href="https://example.org/doc">a documentação</a>.</p>\n<ul><li>primeiro item</li><li>segundo <code>item</code></li></ul>' +
+                '<p><span style="color:#e24b4a">vermelho</span> <s>riscado</s></p><script>alert(1)</script>');
+            await p._atualizar();
+            const n = p._estado.notas.find(x => x.html);
+            p._trocarAba('notas');
+            await dorme(300);
+            p._abrirEditor(n.id);
+            await dorme(500);
+            const visto = p._vista.clutter_text.get_text();
+            confere('nota com HTML abre formatada', p._vendo && p._rolVista.visible && !p._rolEditor.visible &&
+                visto.includes('Plano da semana') && visto.includes('• primeiro item') && !visto.includes('<') && !visto.includes('alert'),
+                JSON.stringify(visto.slice(0, 60)));
+            confere('link vira botão', p._vistaLinks.get_n_children() === 1);
+            await this._foto('10-html');
+            await clica(...centro(p._btVista));
+            confere('Editar mostra o código', !p._vendo && p._rolEditor.visible && p._editor.get_text().includes('<h1>'));
+            await clica(...centro(p._btVista));
+            await dorme(600);
+            confere('Visualizar volta ao formatado', p._vendo && p._rolVista.visible);
+            await p._fecharEditor();
+            await p._nucleo.chamar('apagar-nota', n.id);
+            await p._atualizar();
+            p._trocarAba('tarefas');
+            await dorme(300);
         }
 
         log('passo: temas');

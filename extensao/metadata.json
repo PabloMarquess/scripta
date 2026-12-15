@@ -1,7 +1,7 @@
 {
   "uuid": "scripta@marques.local",
   "name": "Scripta",
-  "description": "Painel flutuante de tarefas, lembretes e notas. A lógica e os dados ficam no binário Rust ~/.local/bin/scripta.",
+  "description": "Organized-ish. Painel flutuante de tarefas, lembretes e notas. A lógica e os dados ficam no binário Rust ~/.local/bin/scripta.",
   "shell-version": ["50"],
   "session-modes": ["user"],
   "version": 1

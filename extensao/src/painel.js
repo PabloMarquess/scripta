@@ -1,6 +1,7 @@
 // A janela flutuante: tarefas, notas e cartões de aviso.
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -25,6 +26,18 @@ export const TEMAS = [
     {id: 'claro', nome: 'Claro', cor: '#f2f2f4'},
 ];
 const LARG_MIN = 280;
+const BORDA = 6; // largura, em px, da faixa de cada borda
+const BORDA_CIMA = 4; // a de cima é mais fina para não roubar o cabeçalho
+
+// Cursor de cada borda (no GNOME 50 o cursor é uma propriedade do ator).
+const CT = Clutter.CursorType ?? {};
+function cursorDaBorda(b) {
+    if ((b.l && b.t) || (b.r && b.b))
+        return CT.NWSE_RESIZE;
+    if ((b.r && b.t) || (b.l && b.b))
+        return CT.NESW_RESIZE;
+    return b.l || b.r ? CT.EW_RESIZE : CT.NS_RESIZE;
+}
 // Sem tecla e com o ponteiro fora do painel por este tempo, a captura do
 // teclado é solta sozinha.
 const OCIOSO_SEG = 6;
@@ -130,7 +143,10 @@ export class Painel {
     // ---------- montagem ----------
 
     _montar() {
-        this.actor = new St.BoxLayout({style_class: 'painel', orientation: VERT, reactive: true});
+        // A moldura empilha o conteúdo e, por cima dele, as faixas das bordas.
+        this.actor = new St.Widget({style_class: 'painel', layout_manager: new Clutter.BinLayout(), reactive: true});
+        this._conteudo = new St.BoxLayout({orientation: VERT, x_expand: true, y_expand: true});
+        this.actor.add_child(this._conteudo);
         this.actor.connect('key-press-event', (_a, ev) => {
             if (ev.get_key_symbol() === Clutter.KEY_Escape) {
                 if (this._nota !== undefined)
@@ -159,15 +175,15 @@ export class Painel {
         this._cabeca.connect('button-press-event', (_a, ev) => this._iniciarArrasto(ev));
         this._cabeca.connect('motion-event', (_a, ev) => this._arrastar(ev));
         this._cabeca.connect('button-release-event', () => this._soltarArrasto());
-        this.actor.add_child(this._cabeca);
+        this._conteudo.add_child(this._cabeca);
 
         // cartões de aviso
         this._caixaAvisos = new St.BoxLayout({orientation: VERT, style_class: 'painel-avisos'});
-        this.actor.add_child(this._caixaAvisos);
+        this._conteudo.add_child(this._caixaAvisos);
 
         // corpo
         this._corpo = new St.BoxLayout({orientation: VERT, style_class: 'painel-corpo', y_expand: true});
-        this.actor.add_child(this._corpo);
+        this._conteudo.add_child(this._corpo);
 
         const abas = new St.BoxLayout({style_class: 'painel-abas'});
         this._abaTarefas = botaoTexto('Tarefas', 'painel-aba', () => this._trocarAba('tarefas'));
@@ -190,7 +206,18 @@ export class Painel {
             this._novaTarefa.set_text('');
             this._acao('tarefa', t);
         });
-        this._vTarefas.add_child(this._novaTarefa);
+        const barraT = new St.BoxLayout({style_class: 'painel-barra'});
+        barraT.add_child(this._novaTarefa);
+        this._btEstrela = botaoIcone('starred-symbolic', 'painel-mais painel-filtro', () => {
+            this._soEstrela = !this._soEstrela;
+            if (this._soEstrela)
+                this._btEstrela.add_style_pseudo_class('checked');
+            else
+                this._btEstrela.remove_style_pseudo_class('checked');
+            this._desenharTarefas();
+        }, 'Mostrar só as tarefas com estrela');
+        barraT.add_child(this._btEstrela);
+        this._vTarefas.add_child(barraT);
         this._vTarefas.add_child(rotulo('em 30 min · amanhã 9h · sexta 14h · 15/12 · !alta', 'painel-dica'));
         this._listaTarefas = new St.BoxLayout({orientation: VERT});
         this._vTarefas.add_child(rolavel(this._listaTarefas, 'painel-rolagem', this._rolagens));
@@ -246,10 +273,25 @@ export class Painel {
             this._editor.clutter_text.set_cursor_position(-1);
             return Clutter.EVENT_STOP;
         });
-        this._vEditor.add_child(rolavel(caixaEditor, 'painel-rolagem-editor', this._rolagens));
-        this._vEditor.add_child(rotulo('Enter pula linha · Ctrl+Enter ou Esc salva e volta', 'painel-dica'));
+        this._rolEditor = rolavel(caixaEditor, 'painel-rolagem-editor', this._rolagens);
+        this._vEditor.add_child(this._rolEditor);
+        // nota com HTML: visualização formatada (o núcleo converte para a
+        // marcação do Pango) e um botão por link
+        this._vista = new St.Label({style_class: 'painel-vista', x_expand: true});
+        this._vista.clutter_text.line_wrap = true;
+        this._vista.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+        this._vistaLinks = new St.BoxLayout({orientation: VERT, style_class: 'painel-vista-links'});
+        const caixaVista = new St.BoxLayout({orientation: VERT, style_class: 'painel-editor-caixa painel-vista-caixa'});
+        caixaVista.add_child(this._vista);
+        caixaVista.add_child(this._vistaLinks);
+        this._rolVista = rolavel(caixaVista, 'painel-rolagem-editor', this._rolagens);
+        this._vEditor.add_child(this._rolVista);
+        this._dicaEditor = rotulo('Enter pula linha · Ctrl+Enter ou Esc salva e volta · aceita HTML básico', 'painel-dica');
+        this._vEditor.add_child(this._dicaEditor);
         const acoes = new St.BoxLayout({style_class: 'painel-acoes'});
         acoes.add_child(botaoTexto('Salvar e voltar', 'painel-primario', () => this._fecharEditor()));
+        this._btVista = botaoTexto('Visualizar', '', () => this._alternarVista());
+        acoes.add_child(this._btVista);
         this._btVirar = botaoTexto('Virar tarefa', '', () => this._virarTarefa());
         acoes.add_child(this._btVirar);
         this._vEditor.add_child(acoes);
@@ -281,6 +323,7 @@ export class Painel {
         this._alca.connect('button-release-event', () => this._soltarArrasto());
         rodape.add_child(this._alca);
         this._corpo.add_child(rodape);
+        this._montarBordas();
     }
 
     _entrada(dica) {
@@ -479,6 +522,80 @@ export class Painel {
         return Clutter.EVENT_STOP;
     }
 
+    // ---------- redimensionar pelas bordas ----------
+    // Oito faixas finas (4 lados e 4 cantos) por cima do conteúdo. Cada uma
+    // tem o seu cursor e puxa o lado em que está.
+
+    _montarBordas() {
+        const INI = Clutter.ActorAlign.START, FIM = Clutter.ActorAlign.END, TUDO = Clutter.ActorAlign.FILL;
+        const CANTO = 12;
+        this._bordas = [];
+        const faixa = (b, x_align, y_align, w, h) => {
+            const f = new St.Widget({reactive: true, x_expand: true, y_expand: true, x_align, y_align});
+            if (w)
+                f.set_width(w);
+            if (h)
+                f.set_height(h);
+            const c = cursorDaBorda(b);
+            if (c !== undefined && f.set_cursor_type)
+                f.set_cursor_type(c);
+            f.connect('button-press-event', (_a, ev) => this._iniciarBorda(ev, b, f));
+            f.connect('motion-event', (_a, ev) => {
+                if (this._arrasto?.tipo !== 'borda')
+                    return Clutter.EVENT_PROPAGATE;
+                this._redimensionarBorda(ev);
+                return Clutter.EVENT_STOP;
+            });
+            f.connect('button-release-event', () =>
+                this._arrasto?.tipo === 'borda' ? this._soltarArrasto() : Clutter.EVENT_PROPAGATE);
+            f._vertical = !!(b.t || b.b);
+            this._bordas.push(f);
+            this.actor.add_child(f);
+        };
+        const n = {l: false, r: false, t: false, b: false};
+        faixa({...n, l: true}, INI, TUDO, BORDA, 0);
+        faixa({...n, r: true}, FIM, TUDO, BORDA, 0);
+        faixa({...n, t: true}, TUDO, INI, 0, BORDA_CIMA);
+        faixa({...n, b: true}, TUDO, FIM, 0, BORDA);
+        // os cantos vêm por último para ficar por cima dos lados
+        faixa({...n, l: true, t: true}, INI, INI, CANTO, CANTO);
+        faixa({...n, r: true, t: true}, FIM, INI, CANTO, BORDA_CIMA);
+        faixa({...n, l: true, b: true}, INI, FIM, CANTO, CANTO);
+        faixa({...n, r: true, b: true}, FIM, FIM, CANTO, BORDA);
+    }
+
+    _iniciarBorda(ev, b, faixa) {
+        if (ev.get_button() !== 1)
+            return Clutter.EVENT_PROPAGATE;
+        if (this._arrasto)
+            this._soltarArrasto();
+        const [x, y] = ev.get_coords();
+        this._arrasto = {
+            tipo: 'borda', b, x0: x, y0: y,
+            ax: this.actor.x, ay: this.actor.y, w0: this.actor.width,
+            h0: this._ui.recolhido ? (this._ui.h || 480) : this.actor.height,
+            ultimo: GLib.get_monotonic_time(),
+            grab: global.stage.grab(faixa),
+        };
+        return Clutter.EVENT_STOP;
+    }
+
+    _redimensionarBorda(ev) {
+        const g = this._arrasto;
+        g.ultimo = GLib.get_monotonic_time();
+        const [x, y] = ev.get_coords();
+        const mon = Main.layoutManager.findMonitorForActor(this.actor) || Main.layoutManager.primaryMonitor;
+        const lim = (v, min, max) => Math.round(Math.max(min, Math.min(v, max)));
+        const dx = x - g.x0, dy = y - g.y0;
+        const w = lim(g.b.r ? g.w0 + dx : g.b.l ? g.w0 - dx : g.w0, LARG_MIN, mon.width);
+        const h = lim(g.b.b ? g.h0 + dy : g.b.t ? g.h0 - dy : g.h0, ALT_MIN, mon.height);
+        this._ui.w = w;
+        this._ui.h = h;
+        // pela esquerda ou por cima, a borda oposta fica parada
+        this._aplicarTamanho();
+        this.actor.set_position(g.b.l ? g.ax + g.w0 - w : g.ax, g.b.t ? g.ay + g.h0 - h : g.ay);
+    }
+
     // Duplo clique no cabeçalho: centro do monitor onde o painel está.
     centralizar() {
         const mon = Main.layoutManager.findMonitorForActor(this.actor) || Main.layoutManager.primaryMonitor;
@@ -663,6 +780,14 @@ export class Painel {
             (b.atrasada - a.atrasada) || (b.prio - a.prio) ||
             ((a.prazo || Infinity) - (b.prazo || Infinity)) || (a.criado - b.criado));
         const feitas = e.tarefas.filter(t => t.estado === 'feito').sort((a, b) => b.feito_em - a.feito_em);
+        if (this._soEstrela) {
+            // só as com estrela (qualquer prioridade); as listas já vêm por prioridade
+            for (const l of [fazendo, afazer, feitas]) {
+                const f = l.filter(t => t.prio > 0);
+                l.length = 0;
+                l.push(...f);
+            }
+        }
 
         const secao = (txt, aoClicar) => {
             const s = aoClicar
@@ -676,7 +801,7 @@ export class Painel {
             secao('Fazendo');
             fazendo.forEach(t => this._listaTarefas.add_child(this._linhaTarefa(t)));
         }
-        secao(afazer.length ? 'A fazer' : 'Nada pendente');
+        secao(afazer.length ? 'A fazer' : this._soEstrela ? 'Nenhuma pendente com estrela' : 'Nada pendente');
         afazer.forEach(t => this._listaTarefas.add_child(this._linhaTarefa(t)));
         if (feitas.length) {
             secao(`Feito ${this._mostrarFeitas ? '▾' : '▸'} ${feitas.length}`, () => {
@@ -771,7 +896,7 @@ export class Painel {
             return;
         this._listaNotas.destroy_all_children();
         const busca = semAcento(this._busca.get_text().trim());
-        const notas = e.notas.filter(n => !busca || semAcento(n.texto).includes(busca));
+        const notas = e.notas.filter(n => !busca || semAcento(n.plano ?? n.texto).includes(busca));
         if (!notas.length) {
             this._listaNotas.add_child(rotulo(busca ? 'Nenhuma nota com esse texto' : 'Anote aqui em vez do editor de texto: + para começar',
                 'painel-secao'));
@@ -779,9 +904,10 @@ export class Painel {
         }
         for (const n of notas) {
             const caixa = new St.BoxLayout({orientation: VERT, x_expand: true});
-            const tit = rotulo(`${n.fixada ? '★ ' : ''}${F.primeiraLinha(n.texto)}`, 'painel-tarefa-titulo');
+            const txt = n.plano ?? n.texto;
+            const tit = rotulo(`${n.fixada ? '★ ' : ''}${F.primeiraLinha(txt)}`, 'painel-tarefa-titulo');
             caixa.add_child(tit);
-            const resto = n.texto.split('\n').filter(s => s.trim()).slice(1, 3).join(' · ');
+            const resto = txt.split('\n').filter(s => s.trim()).slice(1, 3).join(' · ');
             if (resto) {
                 const r = rotulo(resto, 'painel-meta');
                 r.clutter_text.ellipsize = Pango.EllipsizeMode.END;
@@ -807,8 +933,60 @@ export class Painel {
         this._btVirar.visible = this._acoesNota.visible = !!n;
         this._confirmarExclusao(false);
         this._btFixarNota.label = n?.fixada ? 'Desafixar' : 'Fixar';
+        // nota com HTML abre já formatada; "Editar" mostra o código
+        this._vendo = !!n?.html;
+        this._aplicarVista(n);
         this._aplicarUi();
-        this._editor.grab_key_focus();
+        if (!this._vendo)
+            this._editor.grab_key_focus();
+    }
+
+    _aplicarVista(n) {
+        const vendo = this._vendo;
+        this._rolEditor.visible = this._dicaEditor.visible = !vendo;
+        this._rolVista.visible = vendo;
+        this._btVista.label = vendo ? 'Editar' : 'Visualizar';
+        this._vistaLinks.destroy_all_children();
+        if (!vendo)
+            return;
+        const marcacao = n?.marcacao ?? GLib.markup_escape_text(n?.texto ?? '', -1);
+        let ok = false;
+        try {
+            [ok] = Pango.parse_markup(marcacao, -1, '');
+        } catch (_) {}
+        if (ok)
+            this._vista.clutter_text.set_markup(marcacao);
+        else
+            this._vista.clutter_text.set_text(n?.plano ?? n?.texto ?? '');
+        for (const l of n?.links ?? []) {
+            const b = botaoTexto(`↗ ${l.t.length > 40 ? `${l.t.slice(0, 39)}…` : l.t}`, 'painel-link', () => {
+                try {
+                    Gio.AppInfo.launch_default_for_uri(l.u, global.create_app_launch_context(0, -1));
+                } catch (e) {
+                    this._mostrarErro(`Não consegui abrir o link: ${e.message}`);
+                }
+            });
+            b.accessible_name = l.u;
+            b.x_align = Clutter.ActorAlign.START;
+            this._vistaLinks.add_child(b);
+        }
+    }
+
+    async _alternarVista() {
+        if (this._vendo) {
+            this._vendo = false;
+            this._aplicarVista(null);
+            this._editor.grab_key_focus();
+            return;
+        }
+        await this._salvarNota();
+        await this._atualizar();
+        const n = this._estado?.notas.find(x => x.id === this._nota);
+        if (!n)
+            return;
+        this._soltarTeclado();
+        this._vendo = true;
+        this._aplicarVista(n);
     }
 
     async _salvarNota() {
@@ -934,6 +1112,8 @@ export class Painel {
             else
                 b.remove_style_pseudo_class('checked');
         }
+        for (const f of this._bordas)
+            f.visible = !(u.recolhido && f._vertical); // recolhido só muda a largura
         this._aplicarTamanho();
         if (u.x >= 0 && !this._arrasto)
             this._posicionar(u.x, u.y);

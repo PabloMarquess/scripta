@@ -126,6 +126,12 @@
 .painel-alca { color: rgba(255, 255, 255, 0.28); font-size: 11pt; padding: 0 0 0 8px; }
 .painel-alca:hover { color: #7cb3f0; }
 
+.painel-filtro:checked { color: #efb45a; background-color: rgba(239, 180, 90, 0.16); }
+.painel-vista { padding: 8px; }
+.painel-vista-links { padding: 0 8px 8px 8px; spacing: 4px; }
+.painel-link { color: #7cb3f0; }
+.painel-indicador-ponto { width: 6px; height: 6px; border-radius: 3px; background-color: #3ddc84; margin-left: 3px; }
+
 /* ---- tema oceano ---- */
 .tema-oceano { background-color: rgba(16, 30, 46, 0.97); border-color: rgba(110, 190, 235, 0.22); }
 .tema-oceano .painel-icone:checked, .tema-oceano .painel-fixar:checked, .tema-oceano .painel-play-ativo, .tema-oceano .painel-alca:hover { color: #5cc8f0; }
@@ -213,3 +219,6 @@
 .tema-claro .painel-alca { color: rgba(0, 0, 0, 0.30); }
 .tema-claro .painel-amostra:hover { border-color: #000000; }
 .tema-claro .painel-amostra:checked { border-color: #1a66c9; }
+
+.tema-claro .painel-filtro:checked { color: #b87400; background-color: rgba(239, 159, 39, 0.20); }
+.tema-claro .painel-link { color: #1a66c9; }

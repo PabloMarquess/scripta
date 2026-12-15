@@ -19,6 +19,9 @@ class Indicador extends PanelMenu.Button {
         caixa.add_child(new St.Icon({icon_name: 'alarm-symbolic', style_class: 'system-status-icon'}));
         this._contagem = new St.Label({text: '', y_align: Clutter.ActorAlign.CENTER, style_class: 'painel-indicador'});
         caixa.add_child(this._contagem);
+        // ponto verde: o painel está na tela
+        this._ponto = new St.Widget({style_class: 'painel-indicador-ponto', y_align: Clutter.ActorAlign.START, visible: false});
+        caixa.add_child(this._ponto);
         this.add_child(caixa);
         this._aoClicar = aoClicar;
     }
@@ -29,6 +32,10 @@ class Indicador extends PanelMenu.Button {
             return Clutter.EVENT_STOP;
         }
         return Clutter.EVENT_PROPAGATE;
+    }
+
+    aberto(sim) {
+        this._ponto.visible = sim;
     }
 
     contar(pendentes, atrasadas) {
@@ -47,6 +54,9 @@ export default class ScriptaExtension extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._indicador);
         this._painel = new Painel(this._nucleo, (p, a) => this._indicador?.contar(p, a),
             () => !!this._indicador?.mapped);
+        const p = this._painel.actor;
+        p.connect('notify::visible', () => this._indicador?.aberto(p.visible));
+        this._indicador.aberto(p.visible);
     }
 
     disable() {

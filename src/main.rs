@@ -4,6 +4,7 @@
 //! Uso pela linha de comando: `scripta ajuda`.
 
 mod dados;
+mod html;
 mod tempo;
 
 use dados::{Banco, Nota, Tarefa};
@@ -54,14 +55,28 @@ fn tarefa_js(t: &Tarefa, r: &Relogio) -> String {
 
 fn nota_js(n: &Nota, r: &Relogio) -> String {
     let parada = !n.fixada && r.agora - n.atualizado > NOTA_PARADA_SEG;
+    // Nota com HTML leva também a marcação pronta para desenhar, o texto sem
+    // as tags (título, prévia e busca) e os links encontrados.
+    let extra = if html::tem_html(&n.texto) {
+        let c = html::converter(&n.texto);
+        format!(
+            ",\"html\":true,\"marcacao\":{},\"plano\":{},\"links\":{}",
+            js(&c.marcacao),
+            js(&c.plano),
+            lista(&c.links, |l| format!("{{\"t\":{},\"u\":{}}}", js(&l.0), js(&l.1)))
+        )
+    } else {
+        String::new()
+    };
     format!(
-        "{{\"id\":{},\"texto\":{},\"criado\":{},\"atualizado\":{},\"fixada\":{},\"parada\":{}}}",
+        "{{\"id\":{},\"texto\":{},\"criado\":{},\"atualizado\":{},\"fixada\":{},\"parada\":{}{}}}",
         n.id,
         js(&n.texto),
         n.criado,
         n.atualizado,
         n.fixada,
-        parada
+        parada,
+        extra
     )
 }
 
@@ -126,7 +141,7 @@ fn nova_tarefa(b: &mut Banco, r: &Relogio, txt: &str) -> Tarefa {
     t
 }
 
-const AJUDA: &str = "scripta - tarefas, lembretes e notas
+const AJUDA: &str = "scripta - tarefas, lembretes e notas. Organized-ish.
 
   scripta estado                        tudo em JSON (o que a extensão lê)
   scripta tarefa <texto>                cria; entende prazo e prioridade no texto
@@ -297,7 +312,8 @@ fn executar(args: &[String]) -> Result<String, String> {
         }
         "nota-para-tarefa" => {
             let n = b.nota(id(args, 1)?)?;
-            let linha = n.texto.lines().find(|l| !l.trim().is_empty()).unwrap_or("").to_string();
+            let plano = if html::tem_html(&n.texto) { html::converter(&n.texto).plano } else { n.texto.clone() };
+            let linha = plano.lines().find(|l| !l.trim().is_empty()).unwrap_or("").to_string();
             n.atualizado = r.agora;
             if linha.is_empty() {
                 return Err("nota vazia".into());

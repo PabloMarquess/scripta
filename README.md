@@ -1,5 +1,7 @@
 # Scripta
 
+*Organized-ish.*
+
 Painel flutuante de tarefas, lembretes e notas no GNOME (Wayland).
 
 - `src/` é o núcleo em Rust, só com a biblioteca padrão. Ele guarda os dados, entende prazos
