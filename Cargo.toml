@@ -1,0 +1,12 @@
+[package]
+name = "painel"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Núcleo do painel flutuante: tarefas, lembretes e notas"
+
+[dependencies]
+
+[profile.release]
+opt-level = 2
+strip = true

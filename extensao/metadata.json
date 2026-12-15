@@ -1,0 +1,8 @@
+{
+  "uuid": "painel@marques.local",
+  "name": "Painel",
+  "description": "Painel flutuante de tarefas, lembretes e notas. A lógica e os dados ficam no binário Rust ~/.local/bin/painel.",
+  "shell-version": ["50"],
+  "session-modes": ["user"],
+  "version": 1
+}
